@@ -18,9 +18,14 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Message;
 import android.os.Messenger;
-import android.support.v7.app.NotificationCompat;
 import android.util.Log;
 import android.widget.Toast;
+
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
+import android.Manifest;
+import android.content.pm.PackageManager;
 
 import java.util.ArrayList;
 
@@ -58,7 +63,11 @@ public class LocationRemindService extends Service  {
         listener = new RemindLocationListener();
         Criteria criteria = new Criteria();
         String provider = locationManager.getBestProvider( criteria, true );
-        locationManager.requestLocationUpdates( provider, 4000, 0, listener );
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            locationManager.requestLocationUpdates( provider, 4000, 0, listener );
+        } else {
+            Toast.makeText(this, "Location permission not granted", Toast.LENGTH_SHORT).show();
+        }
         //intent = new Intent( SERVICE_INIT_ACTION );
     }
 
@@ -148,6 +157,10 @@ public class LocationRemindService extends Service  {
         if ( !isNotificationEnabled )  // If the flag is DISABLED!
             return ;                   // do nothing
         
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+
         Intent resultIntent = new Intent( this, RemindsListActivity.class );
 //        // Because clicking the notification opens a new ("special") activity, there's
 //        // no need to create an artificial back stack.

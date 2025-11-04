@@ -1,11 +1,9 @@
 package homebrew.fuyuri_seiji.org.conditionalreminder;
 
 import android.content.Intent;
-import android.support.v7.app.ActionBar;
-import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuInflater;
+
+import androidx.appcompat.app.AppCompatActivity;
 
 public class RemindsListActivity extends AppCompatActivity {
     RemindDBManager remind_db;
@@ -20,7 +18,7 @@ public class RemindsListActivity extends AppCompatActivity {
 
         if ( savedInstanceState == null ) {
             RemindsListFragment fragment = new RemindsListFragment();
-            getFragmentManager().beginTransaction().add( R.id.layout_remindslist, fragment ).commit();
+            getSupportFragmentManager().beginTransaction().add( R.id.layout_remindslist, fragment ).commit();
         }
     }
 

@@ -10,28 +10,33 @@ import android.location.Location;
 import android.location.LocationManager;
 import android.location.LocationListener;
 import android.location.Criteria;
-import android.support.v4.app.FragmentActivity;
 import android.os.Bundle;
-import android.support.v7.app.AlertDialog;
 import android.util.Log;
 import android.view.View;
-
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.gms.common.api.Status;
-import com.google.android.gms.location.places.Place;
-import com.google.android.gms.location.places.ui.PlaceAutocompleteFragment;
-import com.google.android.gms.location.places.ui.PlaceSelectionListener;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
-
+import com.google.android.libraries.places.api.Places;
+import com.google.android.libraries.places.api.model.Place;
+import com.google.android.libraries.places.widget.AutocompleteSupportFragment;
+import com.google.android.libraries.places.widget.listener.PlaceSelectionListener;
 import java.util.ArrayList;
+import java.util.Arrays;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import androidx.core.app.ActivityCompat;
 
-public class MapsActivity extends FragmentActivity implements OnMapReadyCallback {
+public class MapsActivity extends AppCompatActivity implements OnMapReadyCallback {
     private GoogleMap mMap;
-    private PlaceAutocompleteFragment autocompleteFragment;
+    private static final int LOCATION_PERMISSION_REQUEST_CODE = 1;
+    private AutocompleteSupportFragment autocompleteFragment;
     private String LOGTAG = new String( "ConditionalFinder.MapsActivity::" );
     private LocationManager locationManager;
     private LocationListener locationListener;
@@ -53,17 +58,31 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             this.startService( intentServiceTrigger );
         }
 
+        // Initialize Places.
+        Places.initialize(getApplicationContext(), getString(R.string.google_maps_key));
+
         places = new ArrayList<Place>();
         // Obtain the SupportMapFragment and get notified when the map is ready to be used.
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.map);
-        mapFragment.getMapAsync( this );
 
-        autocompleteFragment = ( PlaceAutocompleteFragment )
-                getFragmentManager().findFragmentById( R.id.place_autocomplete_fragment );
-        autocompleteFragment.setOnPlaceSelectedListener( new PlaceSelectionListener() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION_PERMISSION_REQUEST_CODE);
+        } else {
+            mapFragment.getMapAsync(this);
+        }
+
+        // Initialize the AutocompleteSupportFragment.
+        autocompleteFragment = (AutocompleteSupportFragment)
+                getSupportFragmentManager().findFragmentById(R.id.place_autocomplete_fragment);
+
+        // Specify the types of place data to return.
+        autocompleteFragment.setPlaceFields(Arrays.asList(Place.Field.ID, Place.Field.NAME, Place.Field.LAT_LNG));
+
+        // Set up a PlaceSelectionListener to handle the response.
+        autocompleteFragment.setOnPlaceSelectedListener(new PlaceSelectionListener() {
             @Override
-            public void onPlaceSelected( Place place ) {
+            public void onPlaceSelected(@NonNull Place place) {
                 // TODO: ONLY 1 PLACE IS SELECTED HERE !!
                 places.add( place );
                 // ============= GET distance ( MyLocation, Selected Place ) ===============
@@ -85,11 +104,11 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             }
 
             @Override
-            public void onError(Status status) {
+            public void onError(@NonNull Status status) {
                 // TODO: Handle the error.
                 Log.i( LOGTAG, "An error occurred: " + status );
             }
-        } );
+        });
     }
 
     /**
@@ -117,10 +136,24 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
+                        .findFragmentById(R.id.map);
+                mapFragment.getMapAsync(this);
+            }
+        }
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
-        locationManager.removeUpdates( locationListener );
-        Log.d( LOGTAG, "Location Update STOP" );
+        if (locationManager != null && locationListener != null) {
+            locationManager.removeUpdates( locationListener );
+            Log.d( LOGTAG, "Location Update STOP" );
+        }
     }
 
     @Override
@@ -131,6 +164,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
     public void MoveToMyLocation()
     {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
         Log.d( LOGTAG, "Location Update START" );
         mMap.setMyLocationEnabled( true );
         // Get LocationManager object from System Service LOCATION_SERVICE
@@ -155,7 +191,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         double latitude = myLocation.getLatitude();
         double longitude = myLocation.getLongitude();
         LatLng latLng = new LatLng( latitude, longitude );
-        autocompleteFragment.setBoundsBias( Utility.LatLngBoundsFromCenter( latLng, 100 ) );
+        autocompleteFragment.setLocationBias( com.google.android.libraries.places.api.model.RectangularBounds.newInstance(
+                Utility.LatLngBoundsFromCenter( latLng, 100 )
+        ) );
         mMap.moveCamera( CameraUpdateFactory.newLatLng( latLng ) );
     }
 
@@ -205,7 +243,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             myLocation.setLongitude( longitude );
             mMap.moveCamera(CameraUpdateFactory.newLatLng(latLng) );
             // Set Bounds for complement result:
-            autocompleteFragment.setBoundsBias( Utility.LatLngBoundsFromCenter( latLng, 100 ) );
+            autocompleteFragment.setLocationBias( com.google.android.libraries.places.api.model.RectangularBounds.newInstance(
+                    Utility.LatLngBoundsFromCenter( latLng, 100 )
+            ) );
         }
 
         @Override
