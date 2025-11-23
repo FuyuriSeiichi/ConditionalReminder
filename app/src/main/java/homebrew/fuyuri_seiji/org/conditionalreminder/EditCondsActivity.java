@@ -5,10 +5,7 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.location.Location;
-import android.support.v4.content.LocalBroadcastManager;
-import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
-import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -17,7 +14,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.Toast;
-import com.getbase.floatingactionbutton.FloatingActionsMenu;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.getbase.floatingactionbutton.FloatingActionsMenu;
 
@@ -50,7 +50,7 @@ public class EditCondsActivity extends AppCompatActivity {
             args.putDouble( "longitude", intent.getDoubleExtra( "longitude", 0.0 ) );
             args.putString( "name", intent.getStringExtra( "name" ) );
             fragment.setArguments( args );
-            getFragmentManager().beginTransaction().add( R.id.layout_recyclerview, fragment ).commit();
+            getSupportFragmentManager().beginTransaction().add( R.id.layout_recyclerview, fragment ).commit();
         }
     }
 
@@ -65,19 +65,16 @@ public class EditCondsActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected( MenuItem item ) {
         super.onOptionsItemSelected( item );
-        switch (item.getItemId()) {
-            case R.id.action_save:
-                // User chose the "Settings" item, show the app settings UI...
-                //remind_db.insertRemind( new Remind() );
-                Log.d( LOGTAG, "SAVE TRIGGER" );
-                saveRemind();
-                return true;
-
-            default:
-                // If we got here, the user's action was not recognized.
-                // Invoke the superclass to handle it.
-                return super.onOptionsItemSelected(item);
+        if (item.getItemId() == R.id.action_save) {
+            // User chose the "Settings" item, show the app settings UI...
+            //remind_db.insertRemind( new Remind() );
+            Log.d(LOGTAG, "SAVE TRIGGER");
+            saveRemind();
+            return true;
         }
+        // If we got here, the user's action was not recognized.
+        // Invoke the superclass to handle it.
+        return super.onOptionsItemSelected(item);
     }
 
     private void saveRemind() {

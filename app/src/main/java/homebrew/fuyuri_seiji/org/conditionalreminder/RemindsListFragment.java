@@ -1,15 +1,16 @@
 package homebrew.fuyuri_seiji.org.conditionalreminder;
 
-import android.app.Fragment;
 import android.os.Bundle;
-import android.support.annotation.Nullable;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
-import android.support.v7.widget.helper.ItemTouchHelper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.ItemTouchHelper;
 
 /**
  * Created by sbbg on 5/6/2016 AD.
@@ -18,7 +19,7 @@ public class RemindsListFragment extends Fragment {
 
     private static String LOGTAG = "RemindsListFragment";
 
-    private removeNotifyInterface removeReceiver;
+    private RemoveNotifyInterface removeReceiver;
 
     private RemindsAdapter adapter;
 
@@ -76,11 +77,11 @@ public class RemindsListFragment extends Fragment {
         itemTouchHelper.attachToRecyclerView( recyclerview_reminds );
     }
 
-    public interface removeNotifyInterface {
+    public interface RemoveNotifyInterface {
         public void remove( int index );
     }
 
-    public class RemoveNotifierToUI implements RemindsListFragment.removeNotifyInterface {
+    public class RemoveNotifierToUI implements RemindsListFragment.RemoveNotifyInterface {
         @Override
         public void remove( int index ) {
             getActivity().runOnUiThread(new Runnable() {

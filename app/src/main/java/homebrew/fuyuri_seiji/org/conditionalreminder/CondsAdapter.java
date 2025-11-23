@@ -3,7 +3,6 @@ package homebrew.fuyuri_seiji.org.conditionalreminder;
 import android.content.Context;
 import android.content.Intent;
 import android.location.Location;
-import android.support.v7.widget.RecyclerView;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -22,6 +21,8 @@ import com.google.android.gms.maps.model.LatLng;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+
+import androidx.recyclerview.widget.RecyclerView;
 
 /**
  * Created by sbbg on 5/1/2016 AD.

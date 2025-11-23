@@ -1,7 +1,8 @@
 package homebrew.fuyuri_seiji.org.conditionalreminder;
 
-import android.support.v7.widget.RecyclerView;
-import android.support.v7.widget.helper.ItemTouchHelper;
+
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.RecyclerView;
 
 /**
  * Created by sbbg on 5/2/2016 AD.

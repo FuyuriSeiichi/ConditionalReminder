@@ -44,6 +44,6 @@ public class Utility {
                 + "&size=" + view.getMeasuredWidth() + "x" + view.getMeasuredHeight() +
                 "&key=" + context.getResources().getString( R.string.google_maps_key );
         Log.d( "loadMapThumbnail:", "REQUEST = " + request );
-        Picasso.with( context ).load( request ).into( view );
+        Picasso.get().load( request ).into( view );
     }
 }
